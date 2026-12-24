@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tech-brief",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "out", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "NEWSROOM", "class_name": "Newsroom" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Newsroom"] }],
+  "triggers": { "crons": ["*/30 * * * *"] },
+  "observability": { "enabled": true }
+}

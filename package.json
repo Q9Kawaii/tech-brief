@@ -4,14 +4,13 @@
   "private": true,
   "description": "A daily digest and alert service for AI and technology news.",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next build && wrangler dev",
     "build": "next build",
-    "start": "next start",
-    "typecheck": "tsc --noEmit",
+    "deploy": "next build && wrangler deploy",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
     "test": "vitest run"
   },
   "dependencies": {
-    "@upstash/redis": "^1.41.1",
     "fast-xml-parser": "^5.12.2",
     "next": "^16.5.3",
     "react": "^19.3.1",
@@ -19,11 +18,13 @@
     "web-push": "^4.0.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/web-push": "^3.6.4",
     "typescript": "^7.1.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.172.1"
   }
 }

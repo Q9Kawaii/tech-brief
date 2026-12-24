@@ -1,8 +1,9 @@
 node_modules/
 .next/
-.data/
+out/
+.wrangler/
+.vercel/
 .env*
-!.env.example
+.dev.vars
 *.tsbuildinfo
 next-env.d.ts
-.vercel
