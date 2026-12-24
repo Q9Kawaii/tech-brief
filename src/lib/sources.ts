@@ -34,7 +34,6 @@ export const SOURCES: Source[] = [
   { id: "engadget", name: "Engadget", url: "https://www.engadget.com/rss.xml", format: "feed", topic: "tech", weight: 1.5 },
   { id: "register", name: "The Register", url: "https://www.theregister.com/headlines.atom", format: "feed", topic: "tech", weight: 1.5 },
   { id: "bbc", name: "BBC News", url: "https://feeds.bbci.co.uk/news/technology/rss.xml", format: "feed", topic: "tech", weight: 2 },
-  { id: "bleeping", name: "BleepingComputer", url: "https://www.bleepingcomputer.com/feed/", format: "feed", topic: "tech", weight: 1.5 },
   { id: "toms", name: "Tom's Hardware", url: "https://www.tomshardware.com/feeds/all", format: "feed", topic: "hardware", weight: 1.5 },
   { id: "gsmarena", name: "GSMArena", url: "https://www.gsmarena.com/rss-news-reviews.php3", format: "feed", topic: "hardware", weight: 1 },
   { id: "9to5google", name: "9to5Google", url: "https://9to5google.com/feed/", format: "feed", topic: "hardware", weight: 1 },
