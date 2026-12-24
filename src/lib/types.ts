@@ -66,3 +66,9 @@ export interface Preferences {
   digest: boolean;
   alerts: boolean;
 }
+
+/** Response of /api/news. */
+export interface News {
+  snapshot: Snapshot | null;
+  digest: Digest | null;
+}

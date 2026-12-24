@@ -1,4 +1,5 @@
-import { notify } from "./push";
+import { DIGEST_HOUR, TIME_ZONE } from "./config";
+import { queue } from "./push";
 import { parseSource, plain, clip } from "./parse";
 import { buildStories, pickDigest } from "./rank";
 import { SOURCES, type Source } from "./sources";
@@ -12,9 +13,6 @@ const ALERT_WINDOW = 12 * HOUR;
 const ALERTS_PER_DAY = 3;
 const DIGESTS_KEPT = 30;
 
-export const TIME_ZONE = process.env.DIGEST_TIME_ZONE || "Asia/Kolkata";
-export const DIGEST_HOUR = Number(process.env.DIGEST_HOUR || 8);
-
 export function localTime(now: number): { date: string; hour: number } {
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
     timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23",
@@ -26,7 +24,6 @@ async function download(url: string): Promise<string> {
   const response = await fetch(url, {
     headers: { "User-Agent": "Mozilla/5.0 (compatible; TechBrief/1.0; feed reader)", Accept: "application/rss+xml, application/atom+xml, application/json, text/html, */*" },
     signal: AbortSignal.timeout(15_000),
-    cache: "no-store",
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.text();
@@ -105,8 +102,8 @@ export async function refresh(store: Store, now = Date.now()): Promise<RefreshRe
   const stories = buildStories(kept);
   const trending = await readTrending(now, previous?.trending);
 
-  await store.set("items", kept);
-  await store.set("snapshot", { updatedAt: now, stories, trending, failedSources } satisfies Snapshot);
+  await store.put("items", kept);
+  await store.put("snapshot", { updatedAt: now, stories, trending, failedSources } satisfies Snapshot);
 
   const { date, hour } = localTime(now);
   const alerts: string[] = [];
@@ -128,10 +125,10 @@ export async function refresh(store: Store, now = Date.now()): Promise<RefreshRe
     isNew.push(story);
   }
   // Recorded before sending: a crash then costs one alert instead of repeating it.
-  await store.set("alerted", [...alerted].slice(-500));
-  await store.set("alert-count", count);
+  await store.put("alerted", [...alerted].slice(-500));
+  await store.put("alert-count", count);
   for (const story of isNew) {
-    await notify(store, "alerts", { title: story.title, body: story.summary || story.source, url: story.url, tag: story.id });
+    await queue(store, "alerts", { title: story.title, body: story.summary || story.source, url: story.url, tag: story.id });
     alerts.push(story.title);
   }
 
@@ -140,14 +137,14 @@ export async function refresh(store: Store, now = Date.now()): Promise<RefreshRe
   if (hour >= DIGEST_HOUR && !dates.includes(date)) {
     const picked = pickDigest(stories, now);
     if (picked.length) {
-      await store.set(`digest:${date}`, { date, createdAt: now, stories: picked } satisfies Digest);
+      await store.put(`digest:${date}`, { date, createdAt: now, stories: picked } satisfies Digest);
       const all = [date, ...dates];
-      await store.set("digest-dates", all.slice(0, DIGESTS_KEPT));
-      for (const old of all.slice(DIGESTS_KEPT)) await store.release(`digest:${old}`);
+      await store.put("digest-dates", all.slice(0, DIGESTS_KEPT));
+      for (const old of all.slice(DIGESTS_KEPT)) await store.delete(`digest:${old}`);
       digest = date;
-      await notify(store, "digest", {
+      await queue(store, "digest", {
         title: "Your daily tech brief", body: picked.slice(0, 3).map((s) => s.title).join("\n"),
-        url: `/digest/${date}`, tag: `digest-${date}`,
+        url: `/digest?date=${date}`, tag: `digest-${date}`,
       });
     }
   }
