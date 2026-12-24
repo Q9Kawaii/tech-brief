@@ -93,3 +93,4 @@ aside { display: grid; gap: 2.5rem; align-content: start; }
   .brief li:first-child { grid-column: 1 / -1; padding-bottom: 1.5rem; }
   .columns { grid-template-columns: minmax(0, 1fr) 17.5rem; gap: 4rem; }
 }
+.tall { min-height: 70vh; }

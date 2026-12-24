@@ -1,18 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { VAPID_PUBLIC_KEY } from "@/lib/config";
 import type { Preferences } from "@/lib/types";
 
-const VAPID = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 const NONE: Preferences = { digest: false, alerts: false };
 
-type Status = "loading" | "ready" | "saving" | "unsupported" | "ios" | "denied" | "unconfigured";
+type Status = "loading" | "ready" | "saving" | "unsupported" | "ios" | "denied";
 
 const REASON: Partial<Record<Status, string>> = {
   unsupported: "This browser does not support push notifications. Try a current version of Chrome, Edge, Firefox or Safari.",
   ios: "On iPhone and iPad, add Tech Brief to your Home Screen first: open the Share menu in Safari and choose Add to Home Screen. Then open it from there and return to this page.",
   denied: "Notifications are blocked for this site. Allow them in your browser's site settings, then reload this page.",
-  unconfigured: "Notifications are not set up on this server yet.",
 };
 
 async function send(method: "POST" | "DELETE", body: unknown) {
@@ -27,7 +26,6 @@ export function AlertSettings({ hour }: { hour: string }) {
 
   useEffect(() => {
     (async () => {
-      if (!VAPID) return setStatus("unconfigured");
       if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
         return setStatus(/iPhone|iPad/.test(navigator.userAgent) ? "ios" : "unsupported");
       }
@@ -54,7 +52,7 @@ export function AlertSettings({ hour }: { hour: string }) {
       const registration = await navigator.serviceWorker.ready;
       let subscription = await registration.pushManager.getSubscription();
       if (next.digest || next.alerts) {
-        subscription ??= await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: VAPID });
+        subscription ??= await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: VAPID_PUBLIC_KEY });
         await send("POST", { subscription: subscription.toJSON(), preferences: next });
       } else if (subscription) {
         await send("DELETE", { endpoint: subscription.endpoint });

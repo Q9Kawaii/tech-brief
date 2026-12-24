@@ -1,15 +1,15 @@
-const CACHE = "pages-v1";
+const CACHE = "pages-v2";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
 
-// Pages come from the network first; the last good copy is used when offline.
+// Pages and stories come from the network first; the last good copy is used when offline.
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  if (request.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
-  const isStatic = url.pathname.startsWith("/_next/static/");
-  if (request.mode !== "navigate" && !isStatic) return;
+  if (request.method !== "GET" || url.origin !== location.origin ) return;
+  const isData = url.pathname.startsWith("/_next/static/") || url.pathname === "/api/news";
+  if (request.mode !== "navigate" && !isData) return;
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE);

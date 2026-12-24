@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AlertSettings } from "@/components/alert-settings";
-import { DIGEST_HOUR, TIME_ZONE } from "@/lib/refresh";
+import { DIGEST_HOUR, TIME_ZONE } from "@/lib/config";
 
 export const metadata: Metadata = { title: "Alerts" };
 

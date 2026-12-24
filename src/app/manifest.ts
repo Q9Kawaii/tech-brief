@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 
+export const dynamic = "force-static";
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Tech Brief", short_name: "Tech Brief", description: "AI and technology news, ranked daily.",
