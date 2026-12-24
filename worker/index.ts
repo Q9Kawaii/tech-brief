@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { BASE, SITE_URL } from "../src/lib/config";
 import { parseSubscriber, removeSubscriber, saveSubscriber, sendBatch, validEndpoint, type Subscriber } from "../src/lib/push";
 import { refresh } from "../src/lib/refresh";
 import type { Store } from "../src/lib/store";
@@ -6,11 +7,13 @@ import type { Digest, News, Snapshot } from "../src/lib/types";
 
 interface Env {
   NEWSROOM: DurableObjectNamespace<Newsroom>;
+  ASSETS: Fetcher;
   VAPID_PRIVATE_KEY: string;
 }
 
 const HOUR = 3_600_000;
 const CHANGES_PER_HOUR = 30;
+const TOTAL_CHANGES_PER_HOUR = 1000;
 
 /**
  * Holds all stored data and does the heavy work. Durable Objects get 30 seconds of CPU time on the
@@ -19,6 +22,7 @@ const CHANGES_PER_HOUR = 30;
 export class Newsroom extends DurableObject<Env> {
   private running: Promise<void> | null = null;
   private changes = new Map<string, number>();
+  private total = 0;
   private changesReset = 0;
 
   private get store(): Store {
@@ -59,15 +63,19 @@ export class Newsroom extends DurableObject<Env> {
     return (await this.store.get<Digest>(`digest:${date}`)) ?? null;
   }
 
-  /** Limits subscription changes per address. Returns false once the limit is reached. */
+  /**
+   * Limits subscription changes. The address can be forged by calling the Worker directly, so there
+   * is an overall limit as well.
+   */
   private allow(address: string): boolean {
     if (Date.now() > this.changesReset) {
       this.changes.clear();
+      this.total = 0;
       this.changesReset = Date.now() + HOUR;
     }
     const count = (this.changes.get(address) ?? 0) + 1;
     this.changes.set(address, count);
-    return count <= CHANGES_PER_HOUR;
+    return count <= CHANGES_PER_HOUR && ++this.total <= TOTAL_CHANGES_PER_HOUR;
   }
 
   async subscribe(address: string, subscriber: Subscriber): Promise<boolean> {
@@ -107,8 +115,13 @@ async function readBody(request: Request): Promise<unknown> {
 
 async function handle(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
-  const route = `${request.method} ${url.pathname}`;
-  const address = request.headers.get("CF-Connecting-IP") ?? "local";
+  if (url.pathname !== BASE && !url.pathname.startsWith(`${BASE}/`)) {
+    const path = url.pathname === "/" ? "" : url.pathname;
+    return Response.redirect(SITE_URL + BASE + path + url.search, 302);
+  }
+  const route = `${request.method} ${url.pathname.slice(BASE.length)}`;
+  // The main site forwards requests here, so the visitor's address is in X-Forwarded-For.
+  const address = request.headers.get("X-Forwarded-For")?.split(",")[0].trim() || "local";
 
   if (route === "GET /api/news") return json(await newsroom(env).news(), 200, 60);
   if (route === "GET /api/digests") return json(await newsroom(env).digestDates(), 200, 60);
@@ -127,7 +140,9 @@ async function handle(request: Request, env: Env): Promise<Response> {
     if (!validEndpoint(body?.endpoint)) return json({ error: "Invalid subscription" }, 400);
     return (await newsroom(env).unsubscribe(address, body.endpoint)) ? json({ ok: true }) : json({ error: "Too many requests" }, 429);
   }
-  return json({ error: "Not found" }, 404);
+  if (url.pathname.startsWith(`${BASE}/api/`)) return json({ error: "Not found" }, 404);
+  const page = await env.ASSETS.fetch(new URL(`${BASE}/404`, url));
+  return new Response(page.body, { status: 404, headers: page.headers });
 }
 
 export default {

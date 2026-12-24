@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { VAPID_PUBLIC_KEY } from "@/lib/config";
+import { BASE, VAPID_PUBLIC_KEY } from "@/lib/config";
 import type { Preferences } from "@/lib/types";
+import { registerWorker } from "./register";
 
 const NONE: Preferences = { digest: false, alerts: false };
 
@@ -15,7 +16,7 @@ const REASON: Partial<Record<Status, string>> = {
 };
 
 async function send(method: "POST" | "DELETE", body: unknown) {
-  const response = await fetch("/api/subscribe", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const response = await fetch(`${BASE}/api/subscribe`, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
 }
 
@@ -30,7 +31,7 @@ export function AlertSettings({ hour }: { hour: string }) {
         return setStatus(/iPhone|iPad/.test(navigator.userAgent) ? "ios" : "unsupported");
       }
       if (Notification.permission === "denied") return setStatus("denied");
-      const registration = await navigator.serviceWorker.register("/sw.js");
+      const registration = await registerWorker();
       if (await registration.pushManager.getSubscription()) {
         setPreferences({ ...NONE, ...JSON.parse(localStorage.getItem("alert-preferences") ?? "{}") });
       }

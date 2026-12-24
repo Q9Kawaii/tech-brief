@@ -1,4 +1,4 @@
-import { DIGEST_HOUR, TIME_ZONE } from "./config";
+import { BASE, DIGEST_HOUR, TIME_ZONE } from "./config";
 import { queue } from "./push";
 import { parseSource, plain, clip } from "./parse";
 import { buildStories, pickDigest } from "./rank";
@@ -144,7 +144,7 @@ export async function refresh(store: Store, now = Date.now()): Promise<RefreshRe
       digest = date;
       await queue(store, "digest", {
         title: "Your daily tech brief", body: picked.slice(0, 3).map((s) => s.title).join("\n"),
-        url: `/digest?date=${date}`, tag: `digest-${date}`,
+        url: `${BASE}/digest?date=${date}`, tag: `digest-${date}`,
       });
     }
   }

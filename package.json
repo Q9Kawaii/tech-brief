@@ -4,9 +4,9 @@
   "private": true,
   "description": "A daily digest and alert service for AI and technology news.",
   "scripts": {
-    "dev": "next build && wrangler dev",
-    "build": "next build",
-    "deploy": "next build && wrangler deploy",
+    "dev": "npm run build && wrangler dev",
+    "build": "next build && node build-assets.mjs",
+    "deploy": "npm run build && wrangler deploy",
     "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
     "test": "vitest run"
   },

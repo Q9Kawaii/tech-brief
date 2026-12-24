@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { BASE } from "@/lib/config";
 
 export type Loaded<T> = { state: "loading" } | { state: "missing" } | { state: "error" } | { state: "ready"; data: T };
 
@@ -9,7 +10,7 @@ export function useJson<T>(url: string): Loaded<T> {
   useEffect(() => {
     const controller = new AbortController();
     setResult({ state: "loading" });
-    fetch(url, { signal: controller.signal })
+    fetch(BASE + url, { signal: controller.signal })
       .then(async (response) => {
         if (response.status === 404) return setResult({ state: "missing" });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);

@@ -1,6 +1,6 @@
 # Tech Brief
 
-https://tech-brief.yashdingar17.workers.dev
+https://www.yashdingar.in/news
 
 A web app that follows more than 20 technology sources, groups reports of the same event into one story, and ranks them. It publishes a brief each morning and can send push notifications for major news.
 
@@ -33,11 +33,13 @@ npm install
 npm run dev
 ```
 
-Open the address Wrangler prints. Stories load on the first visit. `npm test` runs the tests.
+Open `/news` at the address Wrangler prints. Stories load on the first visit. `npm test` runs the tests.
 
 ## Deploy
 
 1. Generate web push keys with `npx web-push generate-vapid-keys`. Put the public key in `src/lib/config.ts` and the private key in `.dev.vars` as `VAPID_PRIVATE_KEY=...`.
 2. Run `npx wrangler login`, then `npm run deploy -- --secrets-file .dev.vars`. Later deployments only need `npm run deploy`.
+
+The app is served under `/news`. The main site at www.yashdingar.in forwards that path to the Worker with a rewrite. To change the path or site, edit `BASE` and `SITE_URL` in `src/lib/config.ts`, and the paths in `public/sw.js` and `public/_headers`.
 
 The time and time zone of the daily brief are set in `src/lib/config.ts`.

@@ -1,4 +1,5 @@
-const CACHE = "pages-v2";
+const BASE = "/news";
+const CACHE = "tech-brief-v3";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
@@ -8,7 +9,7 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== location.origin ) return;
-  const isData = url.pathname.startsWith("/_next/static/") || url.pathname === "/api/news";
+  const isData = url.pathname.startsWith(`${BASE}/_next/static/`) || url.pathname === `${BASE}/api/news`;
   if (request.mode !== "navigate" && !isData) return;
   event.respondWith(
     (async () => {
@@ -18,7 +19,7 @@ self.addEventListener("fetch", (event) => {
         if (response.ok) event.waitUntil(cache.put(request, response.clone()));
         return response;
       } catch (error) {
-        const saved = (await cache.match(request)) || (request.mode === "navigate" && (await cache.match("/")));
+        const saved = (await cache.match(request)) || (request.mode === "navigate" && (await cache.match(BASE)));
         if (saved) return saved;
         throw error;
       }
@@ -30,7 +31,7 @@ self.addEventListener("push", (event) => {
   const data = event.data ? event.data.json() : {};
   event.waitUntil(
     self.registration.showNotification(data.title || "Tech Brief", {
-      body: data.body, tag: data.tag, icon: "/icon-192.png", badge: "/badge.png", data: { url: data.url || "/" },
+      body: data.body, tag: data.tag, icon: `${BASE}/icon-192.png`, badge: `${BASE}/badge.png`, data: { url: data.url || BASE },
     }),
   );
 });
