@@ -74,7 +74,7 @@ export function AlertSettings({ hour }: { hour: string }) {
   ] as const;
 
   return (
-    <div className="settings">
+    <div className="settings sheet">
       {options.map((o) => (
         <label key={o.key}>
           <input type="checkbox" checked={preferences[o.key]} disabled={status !== "ready"}

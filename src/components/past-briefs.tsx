@@ -27,7 +27,7 @@ function List() {
       {dates.state === "loading" && <p className="empty" role="status">Loading briefs</p>}
       {(dates.state === "error" || dates.state === "missing") && <p className="empty" role="alert">{LOAD_ERROR}</p>}
       {dates.state === "ready" && (dates.data.length ? (
-        <ul className="dates">{dates.data.map((d) => <li key={d}><a href={`${BASE}/digest?date=${d}`}>{longDate(d)}</a></li>)}</ul>
+        <ul className="dates sheet">{dates.data.map((d) => <li key={d}><a href={`${BASE}/digest?date=${d}`}>{longDate(d)}</a></li>)}</ul>
       ) : <p className="empty">No briefs yet. The first one appears after 08:00.</p>)}
     </div>
   );
