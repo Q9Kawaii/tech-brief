@@ -1,9 +1,13 @@
 import { createHash } from "node:crypto";
-import { sendNotification, type PushSubscription } from "web-push";
+import { generateRequestDetails, type PushSubscription } from "web-push";
+import { VAPID_PUBLIC_KEY, VAPID_SUBJECT } from "./config";
 import type { Store } from "./store";
 import type { Preferences } from "./types";
 
-const KEY = "subscribers";
+const SUBSCRIBER = "subscriber:";
+const OUTBOX = "outbox:";
+/** The free Workers plan allows 50 outgoing requests per invocation. */
+const BATCH = 40;
 
 export interface Subscriber {
   subscription: PushSubscription;
@@ -47,32 +51,46 @@ export function parseSubscriber(body: unknown): Subscriber | null {
 
 const idOf = (endpoint: string) => createHash("sha256").update(endpoint).digest("hex");
 
-export const saveSubscriber = (store: Store, s: Subscriber) => store.hashSet(KEY, idOf(s.subscription.endpoint), s);
-export const removeSubscriber = (store: Store, endpoint: string) => store.hashDelete(KEY, idOf(endpoint));
+export const saveSubscriber = (store: Store, s: Subscriber) => store.put(SUBSCRIBER + idOf(s.subscription.endpoint), s);
+export const removeSubscriber = (store: Store, endpoint: string) => store.delete(SUBSCRIBER + idOf(endpoint));
 
-export async function notify(store: Store, kind: keyof Preferences, notice: Notice): Promise<{ sent: number; failed: number }> {
-  const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-  const privateKey = process.env.VAPID_PRIVATE_KEY;
-  const subject = process.env.VAPID_SUBJECT;
-  if (!publicKey || !privateKey || !subject) return { sent: 0, failed: 0 };
+interface Delivery {
+  subscriber: string;
+  kind: keyof Preferences;
+  notice: Notice;
+}
 
-  const targets = Object.entries(await store.hashAll<Subscriber>(KEY)).filter(([, s]) => s.preferences[kind]);
-  let sent = 0;
-  let failed = 0;
-  for (let i = 0; i < targets.length; i += 50) {
-    await Promise.all(targets.slice(i, i + 50).map(async ([id, s]) => {
-      try {
-        await sendNotification(s.subscription, JSON.stringify(notice), {
-          vapidDetails: { subject, publicKey, privateKey }, TTL: 12 * 3600, timeout: 10_000,
-          urgency: kind === "alerts" ? "high" : "normal",
-        });
-        sent++;
-      } catch (error) {
-        failed++;
-        const status = (error as { statusCode?: number }).statusCode;
-        if (status === 404 || status === 410) await store.hashDelete(KEY, id);
-      }
-    }));
+/** Adds one delivery per interested subscriber. They are sent in batches by sendBatch. */
+export async function queue(store: Store, kind: keyof Preferences, notice: Notice): Promise<void> {
+  for (const [key, s] of await store.list<Subscriber>({ prefix: SUBSCRIBER })) {
+    if (!s.preferences[kind]) continue;
+    const delivery: Delivery = { subscriber: key, kind, notice };
+    await store.put(`${OUTBOX}${notice.tag}:${key}`, delivery);
   }
-  return { sent, failed };
+}
+
+async function deliver(store: Store, { subscriber, kind, notice }: Delivery, privateKey: string): Promise<void> {
+  const target = await store.get<Subscriber>(subscriber);
+  if (!target?.preferences[kind]) return;
+  const request = generateRequestDetails(target.subscription, JSON.stringify(notice), {
+    vapidDetails: { subject: VAPID_SUBJECT, publicKey: VAPID_PUBLIC_KEY, privateKey },
+    TTL: 12 * 3600,
+    urgency: kind === "alerts" ? "high" : "normal",
+  });
+  const headers = new Headers(request.headers as Record<string, string>);
+  headers.delete("Content-Length");
+  const response = await fetch(request.endpoint, {
+    method: "POST", headers, body: new Uint8Array(request.body), signal: AbortSignal.timeout(10_000),
+  });
+  if (response.status === 404 || response.status === 410) await store.delete(subscriber);
+  else if (!response.ok) console.warn(`Push service returned ${response.status}:`, (await response.text()).slice(0, 200));
+}
+
+/** Sends one batch and returns whether more deliveries are waiting. */
+export async function sendBatch(store: Store, privateKey: string): Promise<boolean> {
+  const batch = await store.list<Delivery>({ prefix: OUTBOX, limit: BATCH });
+  // Removed before sending: a failure then costs one notification instead of repeating it.
+  for (const key of batch.keys()) await store.delete(key);
+  await Promise.all([...batch.values()].map((d) => deliver(store, d, privateKey).catch((e) => console.warn("Push failed:", String(e)))));
+  return (await store.list({ prefix: OUTBOX, limit: 1 })).size > 0;
 }
