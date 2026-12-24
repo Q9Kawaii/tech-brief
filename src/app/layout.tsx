@@ -1,0 +1,38 @@
+import type { Metadata, Viewport } from "next";
+import { Schibsted_Grotesk } from "next/font/google";
+import Link from "next/link";
+import "./globals.css";
+
+const font = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font" });
+
+export const metadata: Metadata = {
+  title: { default: "Tech Brief", template: "%s | Tech Brief" },
+  description: "New AI models, tools, hardware and major technology news from more than 20 sources, ranked daily.",
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#111316" },
+  ],
+};
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={font.variable}>
+      <body>
+        <a className="skip" href="#content">Skip to content</a>
+        <header className="site">
+          <Link href="/" className="name">Tech Brief</Link>
+          <nav aria-label="Main">
+            <Link href="/digest">Past briefs</Link>
+            <Link href="/about">Sources</Link>
+            <Link href="/alerts" className="button">Get alerts</Link>
+          </nav>
+        </header>
+        <main id="content">{children}</main>
+        <footer className="site">Headlines and excerpts belong to their publishers. Every story links to the original.</footer>
+      </body>
+    </html>
+  );
+}
