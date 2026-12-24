@@ -17,4 +17,5 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
-        run: curl --fail-with-body --silent --show-error --max-time 150 -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/refresh"
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 150 -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/refresh"
