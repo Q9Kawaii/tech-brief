@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
-import Link from "next/link";
 import "./globals.css";
 
 const font = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font" });
@@ -23,11 +22,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <body>
         <a className="skip" href="#content">Skip to content</a>
         <header className="site">
-          <Link href="/" className="name">Tech Brief</Link>
+          <a href="/" className="name">Tech Brief</a>
           <nav aria-label="Main">
-            <Link href="/digest">Past briefs</Link>
-            <Link href="/about">Sources</Link>
-            <Link href="/alerts" className="button">Get alerts</Link>
+            <a href="/digest">Past briefs</a>
+            <a href="/about">Sources</a>
+            <a href="/alerts" className="button">Get alerts</a>
           </nav>
         </header>
         <main id="content">{children}</main>

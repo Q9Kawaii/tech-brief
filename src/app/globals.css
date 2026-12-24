@@ -46,12 +46,12 @@ details li span { color: var(--muted); white-space: nowrap; }
 .brief > header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1.5rem; padding-block: 1.75rem 1.25rem; }
 .brief > header p { color: var(--muted); font-size: .875rem; }
 h1 { font-size: clamp(1.5rem, 1.2rem + 1.3vw, 2rem); font-weight: 750; letter-spacing: -.022em; }
-.brief ol { counter-reset: rank; display: grid; gap: 0 3rem; }
-.brief li { counter-increment: rank; display: grid; grid-template-columns: 2rem minmax(0, 1fr); padding-block: 1rem; border-top: 1px solid var(--line); }
-.brief li::before { content: counter(rank); font-weight: 750; font-size: 1.125rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.brief > ol { counter-reset: rank; display: grid; gap: 0 3rem; }
+.brief > ol > li { counter-increment: rank; display: grid; grid-template-columns: 2rem minmax(0, 1fr); padding-block: 1rem; border-top: 1px solid var(--line); }
+.brief > ol > li::before { content: counter(rank); font-weight: 750; font-size: 1.125rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .brief .story h2 { font-size: 1.125rem; }
-.brief li:first-child .story h2 { font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.25rem); letter-spacing: -.025em; line-height: 1.12; font-weight: 750; }
-.brief li:first-child .summary { font-size: 1.0625rem; }
+.brief > ol > li:first-child .story h2 { font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.25rem); letter-spacing: -.025em; line-height: 1.12; font-weight: 750; }
+.brief > ol > li:first-child .summary { font-size: 1.0625rem; }
 
 .columns { display: grid; gap: 3rem; margin-top: 2.5rem; border-top: 2px solid var(--ink); padding-top: 1.5rem; }
 .columns > * { min-width: 0; }
@@ -89,8 +89,8 @@ aside { display: grid; gap: 2.5rem; align-content: start; }
 .settings p { min-height: 3rem; padding-top: .75rem; border-top: 1px solid var(--line); }
 
 @media (min-width: 60rem) {
-  .brief ol { grid-template-columns: 1fr 1fr; }
-  .brief li:first-child { grid-column: 1 / -1; padding-bottom: 1.5rem; }
+  .brief > ol { grid-template-columns: 1fr 1fr; }
+  .brief > ol > li:first-child { grid-column: 1 / -1; padding-bottom: 1.5rem; }
   .columns { grid-template-columns: minmax(0, 1fr) 17.5rem; gap: 4rem; }
 }
 .tall { min-height: 70vh; }
