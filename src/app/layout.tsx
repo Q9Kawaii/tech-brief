@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Londrina_Solid, Schibsted_Grotesk } from "next/font/google";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SITE_URL } from "@/lib/config";
 import "./globals.css";
@@ -27,7 +28,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <a className="skip" href="#content">Skip to content</a>
         <SiteHeader />
         <main id="content">{children}</main>
-        <footer className="site">Headlines and excerpts belong to their publishers. Every story links to the original. <br />Made by <a href={SITE_URL}>Yash Dingar</a></footer>
+        <SiteFooter />
       </body>
     </html>
   );
