@@ -6,8 +6,8 @@ import { StoryEntry } from "./story";
 
 const PAGE = 25;
 
-export function Feed({ stories }: { stories: Story[] }) {
-  const [topic, setTopic] = useState<Topic | "all" | "major">("all");
+export function Feed({ stories, initial }: { stories: Story[]; initial: string | null }) {
+  const [topic, setTopic] = useState<Topic | "all" | "major">(() => TOPICS.find((t) => t.id === initial)?.id ?? "all");
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(PAGE);
   const [lastVisit, setLastVisit] = useState(Infinity);
@@ -39,8 +39,8 @@ export function Feed({ stories }: { stories: Story[] }) {
   const filters = [{ id: "all", label: "All" }, { id: "major", label: "Major" }, ...TOPICS] as const;
 
   return (
-    <section aria-labelledby="latest">
-      <h2 id="latest">Latest</h2>
+    <section className="feed" aria-labelledby="latest">
+      <h1 id="latest" className="label">Latest stories</h1>
       <div className="controls">
         <div className="filters" role="group" aria-label="Filter by topic">
           {filters.map((f) => (
@@ -51,7 +51,7 @@ export function Feed({ stories }: { stories: Story[] }) {
           onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} />
       </div>
       <p className="visually-hidden" role="status">{shown.length} stories</p>
-      {shown.slice(0, limit).map((s) => <StoryEntry key={s.id} story={s} isNew={s.publishedAt > lastVisit} />)}
+      {shown.slice(0, limit).map((s) => <StoryEntry key={s.id} story={s} level={2} isNew={s.publishedAt > lastVisit} />)}
       {shown.length === 0 && <p className="empty">No stories match. Try another topic or a shorter search.</p>}
       {shown.length > limit && <button type="button" className="button more" onClick={() => setLimit(limit + PAGE)}>Show more stories</button>}
     </section>
