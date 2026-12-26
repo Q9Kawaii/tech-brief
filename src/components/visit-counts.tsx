@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 
 interface Stats { live: number; week: number; month: number; year: number; unique: number }
 
-// Same keys and endpoints as LinkStats on yashdingar.in, so a visitor is counted once across both.
+// Same visitor id and endpoints as LinkStats on yashdingar.in; the counts here are this page's own.
 const ID_KEY = "yd-visitor";
-const VIEWED_KEY = "yd-links-viewed";
+const VIEWED_KEY = "yd-links-viewed-news";
+// This app keeps its own counts on the portfolio API, separate from the other pages.
+const SCOPE = "news";
 const PING_MS = 45_000;
 
 /** A random id that lives only in this browser. It holds no personal data. */
@@ -46,7 +48,7 @@ export function VisitCounts() {
         const response = await fetch("/api/links/visit", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id, view }),
+          body: JSON.stringify({ id, view, scope: SCOPE }),
           keepalive: true,
           cache: "no-store",
         });
