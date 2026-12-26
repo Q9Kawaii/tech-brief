@@ -26,7 +26,10 @@ export function SiteFooter() {
           <ul>
             <li><a href={`${SITE_URL}/notes`}>Notes</a></li>
             <li><a href={BASE}>Update yourself</a></li>
+            <li><a href={`${SITE_URL}/design`}>Design</a></li>
             <li><a href="https://steam.yashdingar.in">Games to buy</a></li>
+            <li><a href="https://q9kawaii.github.io/UniDrive/">UniDrive</a></li>
+            <li><a href="https://q9kawaii.github.io/speed-combine/">Speed Combine</a></li>
           </ul>
         </nav>
         <VisitCounts />
