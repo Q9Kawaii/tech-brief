@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { BASE } from "@/lib/config";
+import { BASE, SITE_URL } from "@/lib/config";
 import { Lettering, Scene } from "./scene";
 
 const PAGES = [
@@ -19,7 +19,10 @@ export function SiteHeader() {
     <header className={home ? "site home" : "site"}>
       <Scene />
       <div className="bar">
-        <a href={BASE} className="name"><Lettering text="Tech Brief" /></a>
+        <div className="brand">
+          <a href={BASE} className="name"><Lettering text="Tech Brief" /></a>
+          <a href={SITE_URL} className="by">by Yash Dingar</a>
+        </div>
         <nav aria-label="Main">
           {PAGES.map((p) => (
             <a key={p.path} href={p.path === "/" ? BASE : BASE + p.path} aria-current={path === p.path ? "page" : undefined}>{p.label}</a>

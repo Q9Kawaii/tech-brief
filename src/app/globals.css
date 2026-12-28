@@ -70,6 +70,9 @@ header.site.home { height: auto; padding-bottom: 6.5rem; }
 @keyframes sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
 .bar { position: relative; max-width: 76rem; margin-inline: auto; padding: 1.25rem clamp(1rem, 4vw, 2.5rem); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .5rem 1.5rem; }
 .name { text-decoration: none; }
+.brand { display: grid; justify-items: start; }
+.by { padding-block: .375rem; font-size: .875rem; font-weight: 700; color: light-dark(#16233f, #fffdf8); text-decoration: none; }
+.by:hover { text-decoration: underline; }
 .letters { display: flex; gap: .28em; font: 900 clamp(2.75rem, 5.4vw, 4.5rem)/.9 var(--font-cut), sans-serif; }
 .letters b { display: inline-block; font-weight: 900; margin-right: .02em; color: var(--letter); filter: drop-shadow(0 1px 0 var(--edge)) drop-shadow(1px 3px 2px var(--shade)); transform: rotate(var(--turn)); }
 .letters b:nth-child(4n+1) { --letter: light-dark(#c23b22, #f3785c); --turn: -3deg; }

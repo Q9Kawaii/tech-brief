@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { BASE, SITE_URL } from "@/lib/config";
-import { VisitCounts } from "./visit-counts";
+// import { VisitCounts } from "./visit-counts"; // visit counts hidden for now
 
 /** Same content as the footer on yashdingar.in. */
 export function SiteFooter() {
@@ -33,7 +33,7 @@ export function SiteFooter() {
             <li><a href="https://q9kawaii.github.io/speed-combine/">Speed Combine</a></li>
           </ul>
         </nav>
-        <VisitCounts />
+        {/* Visit counts hidden for now: <VisitCounts /> */}
       </div>
     </footer>
   );
